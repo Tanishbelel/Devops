@@ -1,0 +1,34 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend
+  namespace: frrc
+  labels:
+    app: frrc-backend
+spec:
+  type: ClusterIP
+  selector:
+    app: frrc-backend
+  ports:
+  - port: 5000
+    targetPort: 5000
+    protocol: TCP
+    name: http
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontend
+  namespace: frrc
+  labels:
+    app: frrc-frontend
+spec:
+  type: NodePort
+  selector:
+    app: frrc-frontend
+  ports:
+  - port: 80
+    targetPort: 80
+    nodePort: 30080  # Change to desired NodePort (30000-32767)
+    protocol: TCP
+    name: http

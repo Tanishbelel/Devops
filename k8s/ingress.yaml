@@ -1,0 +1,59 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: frrc-ingress
+  namespace: frrc
+  labels:
+    app: frrc
+spec:
+  ingressClassName: nginx
+  rules:
+  - http:
+      paths:
+      - path: /api/
+        pathType: Prefix
+        backend:
+          service:
+            name: backend
+            port:
+              number: 5000
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: frontend
+            port:
+              number: 80
+---
+# Optional: Use this if you have a domain configured
+# apiVersion: networking.k8s.io/v1
+# kind: Ingress
+# metadata:
+#   name: frrc-ingress-domain
+#   namespace: frrc
+#   annotations:
+#     cert-manager.io/cluster-issuer: "letsencrypt-prod"  # Requires cert-manager
+# spec:
+#   ingressClassName: nginx
+#   tls:
+#   - hosts:
+#     - frrc.yourdomain.com
+#     secretName: frrc-tls
+#   rules:
+#   - host: frrc.yourdomain.com
+#     http:
+#       paths:
+#       - path: /api/
+#         pathType: Prefix
+#         backend:
+#           service:
+#             name: backend
+#             port:
+#               number: 5000
+#       - path: /
+#         pathType: Prefix
+#         backend:
+#           service:
+#             name: frontend
+#             port:
+#               number: 80

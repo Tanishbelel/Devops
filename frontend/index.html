@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FRRC – Faculty Review & Rating Centre</title>
+    <meta name="description" content="Anonymous faculty reviews that matter. Share honest feedback securely.">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div id="app">
+
+        <!-- ─── Auth Section ─── -->
+        <div id="authSection" class="auth-section">
+            <div class="auth-container">
+
+                <!-- Left: Hero -->
+                <div class="auth-hero">
+                    <div class="hero-content">
+                        <p class="hero-title">Reviewing your faculty</p>
+                        <p class="hero-subtitle">is just a 'click' away.</p>
+                        <p class="hero-description">Anonymous faculty reviews that matter. Share honest feedback, help
+                            your teachers grow.</p>
+                    </div>
+                </div>
+
+                <!-- Right: Auth Card -->
+                <div class="auth-form-container">
+
+                    <!-- Tabs: Login / Sign Up -->
+                    <div class="auth-tabs">
+                        <button class="tab-btn active" id="loginTabBtn" onclick="switchAuthTab('login')">Login</button>
+                        <button class="tab-btn" id="signupTabBtn" onclick="switchAuthTab('signup')">Sign Up</button>
+                    </div>
+
+                    <!-- Login Tab -->
+                    <div id="loginTab" class="auth-tab active">
+                        <div class="divider"><span>Sign in with email</span></div>
+
+                        <form onsubmit="handleLogin(event)">
+                            <div class="form-group">
+                                <input type="email" id="loginEmail" placeholder="Email" required
+                                    autocomplete="email">
+                            </div>
+                            <div class="form-group">
+                                <input type="password" id="loginPassword" placeholder="Password" required
+                                    autocomplete="current-password">
+                            </div>
+                            <button type="submit" class="btn-signin">Sign in</button>
+                        </form>
+
+                        <div id="loginMessage" class="message"></div>
+                    </div>
+
+                    <!-- Sign Up Tab -->
+                    <div id="signupTab" class="auth-tab">
+                        <div class="divider"><span>Create account with email</span></div>
+
+                        <form onsubmit="handleSignup(event)">
+                            <div class="form-group">
+                                <input type="email" id="signupEmail" placeholder="Email" required autocomplete="email">
+                            </div>
+                            <div class="form-group">
+                                <input type="password" id="signupPassword" placeholder="Password (min 6 chars)" required
+                                    minlength="6" autocomplete="new-password">
+                            </div>
+                            <button type="submit" class="btn-signin">Create Account</button>
+                        </form>
+
+                        <div id="signupMessage" class="message"></div>
+                    </div>
+
+                </div><!-- /.auth-form-container -->
+            </div><!-- /.auth-container -->
+        </div><!-- /#authSection -->
+
+        <!-- ─── Main App (shown after login) ─── -->
+        <div id="mainSection" class="main-section" style="display:none;">
+
+            <nav class="navbar">
+                <div class="nav-container">
+                    <div class="logo">📚 FRRC</div>
+                    <ul class="nav-links">
+                        <li><a href="#" onclick="showSection('students')">Browse</a></li>
+                        <li><a href="#" onclick="showSection('admin')" id="adminLink" style="display:none;">Admin</a>
+                        </li>
+                        <li><span id="userDisplay"></span></li>
+                        <li><button onclick="logout()" class="btn-logout">Logout</button></li>
+                    </ul>
+                </div>
+            </nav>
+
+            <div class="container">
+
+                <!-- Faculty / Browse Section -->
+                <section id="students" class="section active">
+                    <h1>Faculty Reviews</h1>
+                    <div class="filters">
+                        <select id="yearFilter" onchange="filterFaculties()">
+                            <option value="">All Years</option>
+                            <option value="1st">1st Year</option>
+                            <option value="2nd">2nd Year</option>
+                            <option value="3rd">3rd Year</option>
+                            <option value="4th">4th Year</option>
+                        </select>
+                        <input type="text" id="subjectFilter" placeholder="Search by subject…"
+                            oninput="filterFaculties()">
+                    </div>
+                    <div id="facultiesList" class="faculties-grid"></div>
+                </section>
+
+                <!-- Admin Section -->
+                <section id="admin" class="section" style="display:none;">
+                    <h1>Admin Panel</h1>
+                    <div class="admin-tabs">
+                        <button class="tab-btn active" onclick="showAdminTab('import', event)">Import Faculties</button>
+                        <button class="tab-btn" onclick="showAdminTab('manage', event)">Manage Faculties</button>
+                    </div>
+
+                    <!-- Import Tab -->
+                    <div id="importTab" class="tab-content active">
+                        <h2>Bulk Import Faculties</h2>
+                        <textarea id="jsonInput"
+                            placeholder='[{"name": "Dr. John", "subject": "Math", "year": "1st", "tagline": "Expert in Calculus"}]'
+                            rows="10"></textarea>
+                        <button onclick="importFaculties()" class="btn-primary">Import</button>
+                        <div id="importMessage" class="message"></div>
+                    </div>
+
+                    <!-- Manage Tab -->
+                    <div id="manageTab" class="tab-content">
+                        <h2>Add New Faculty</h2>
+                        <form onsubmit="addNewFaculty(event)">
+                            <input type="text" id="facName" placeholder="Faculty Name" required>
+                            <input type="text" id="facSubject" placeholder="Subject" required>
+                            <select id="facYear" required>
+                                <option value="">Select Year</option>
+                                <option value="1st">1st Year</option>
+                                <option value="2nd">2nd Year</option>
+                                <option value="3rd">3rd Year</option>
+                                <option value="4th">4th Year</option>
+                            </select>
+                            <input type="text" id="facTagline" placeholder="Tagline / Specialization" required>
+                            <div style="margin: 1rem 0;">
+                                <label for="facPhoto" style="display: block; margin-bottom: 0.5rem; font-weight: 500;">Photo (Optional)</label>
+                                <input type="file" id="facPhoto" accept="image/*" style="padding: 0.5rem; border: 1px solid #ddd; border-radius: 0.25rem; width: 100%; box-sizing: border-box;">
+                                <div id="photoPreview" style="margin-top: 0.5rem; max-width: 200px; border-radius: 0.25rem; overflow: hidden;"></div>
+                            </div>
+                            <button type="submit" class="btn-primary">Add Faculty</button>
+                        </form>
+                        <div id="addMessage" class="message"></div>
+                    </div>
+                </section>
+
+            </div><!-- /.container -->
+
+            <!-- Faculty Detail Modal -->
+            <div id="facultyModal" class="modal" style="display:none;">
+                <div class="modal-content">
+                    <span class="close" onclick="closeFacultyModal()">&times;</span>
+                    <div id="facultyDetail"></div>
+                </div>
+            </div>
+
+        </div><!-- /#mainSection -->
+
+    </div><!-- /#app -->
+
+    <script src="app.js?v=2.0"></script>
+</body>
+
+</html>
